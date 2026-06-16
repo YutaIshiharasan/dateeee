@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>DateFlow Easy</title>
+  <style>
+    :root{
+      --bg:#f7f4f8; --card:#fff; --text:#201d27; --muted:#706879; --line:#e7deeb;
+      --main:#e83f75; --sub:#7357ff; --good:#15945b; --bad:#d84d4d; --warn:#c58a10; --blue:#2d67d8;
+      --shadow:0 12px 28px rgba(35,25,50,.09);
+    }
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    body{
+      margin:0; min-height:100vh; color:var(--text);
+      font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;
+      background:
+        radial-gradient(circle at 0 0,rgba(232,63,117,.15),transparent 32%),
+        radial-gradient(circle at 100% 0,rgba(115,87,255,.13),transparent 32%),
+        linear-gradient(180deg,#fff,#f5f1f7);
+    }
+    header{padding:16px 12px 8px}
+    .wrap,main{max-width:1000px;margin:0 auto}
+    .hero{
+      background:rgba(255,255,255,.88); border:1px solid var(--line); border-radius:26px;
+      padding:20px; box-shadow:var(--shadow); backdrop-filter:blur(12px);
+    }
+    .badge{display:inline-block;padding:6px 10px;border-radius:999px;background:rgba(232,63,117,.10);color:#b72c5b;font-weight:900;font-size:12px}
+    h1{margin:12px 0 7px;font-size:clamp(30px,7vw,48px);line-height:1.05}
+    .lead,.hero p{margin:0;color:var(--muted);font-size:14px;line-height:1.7}
+    main{padding:0 12px 28px}
+    .tabs{
+      position:sticky;top:0;z-index:10;display:grid;grid-template-columns:repeat(5,1fr);gap:6px;
+      padding:10px 0;background:linear-gradient(180deg,rgba(247,244,248,.96),rgba(247,244,248,.78));backdrop-filter:blur(12px)
+    }
+    .tab{border:1px solid var(--line);border-radius:999px;background:#fff;color:#51475a;font-size:11px;font-weight:900;padding:10px 2px}
+    .tab.active{background:linear-gradient(135deg,var(--main),var(--sub));color:white;border-color:transparent;box-shadow:0 8px 20px rgba(232,63,117,.16)}
+    section{display:none;background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:22px;padding:16px;margin:10px 0 18px;box-shadow:var(--shadow)}
+    section.active{display:block}
+    h2{margin:0 0 6px;font-size:22px}
+    h3{margin:0 0 8px;font-size:17px}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    label{display:block;margin:8px 0 6px;color:#51475a;font-size:12px;font-weight:900}
+    input,select,textarea{
+      width:100%;border:1px solid var(--line);background:#fff;color:var(--text);
+      border-radius:14px;padding:12px;font-size:15px;outline:none
+    }
+    textarea{min-height:80px;resize:vertical}
+    button{border:0;border-radius:999px;padding:12px 14px;font-size:14.5px;font-weight:900;color:white;cursor:pointer;touch-action:manipulation}
+    button:active{transform:scale(.985)}
+    .primary{width:100%;margin-top:12px;background:linear-gradient(135deg,var(--main),var(--sub))}
+    .secondary{background:rgba(232,63,117,.10);border:1px solid rgba(232,63,117,.22);color:#b92d5b}
+    .ghost{background:#f6f2f8;border:1px solid var(--line);color:#40384a}
+    .danger{background:rgba(216,77,77,.10);border:1px solid rgba(216,77,77,.22);color:#b63838}
+    .ok{background:rgba(21,148,91,.10);border:1px solid rgba(21,148,91,.22);color:#0c6f43}
+    .summary{margin:12px 0;padding:13px;border-radius:16px;background:#faf7fb;border:1px dashed #d9cede;color:#3a3441;font-size:14px;line-height:1.7}
+    .cards,.plans{display:grid;gap:12px;margin-top:12px}
+    .card,.plan{border:1px solid var(--line);background:#fff;border-radius:18px;padding:14px;box-shadow:0 8px 20px rgba(30,20,40,.05)}
+    .card.match,.plan.match{border-color:rgba(232,63,117,.50);box-shadow:0 10px 24px rgba(232,63,117,.08)}
+    .card.selected{border-color:rgba(197,138,16,.62)}
+    .pills{margin:8px 0}
+    .pill{display:inline-block;margin:0 4px 6px 0;padding:5px 9px;border-radius:999px;background:#f5f0f7;border:1px solid #ece4ef;color:#4f465a;font-size:12px;font-weight:900}
+    .pill.main{background:rgba(232,63,117,.10);color:#b92d5b}.pill.good{background:rgba(21,148,91,.10);color:#0c6f43}.pill.warn{background:rgba(197,138,16,.12);color:#80600b}.pill.blue{background:rgba(45,103,216,.10);color:#2454aa}
+    .meta{color:var(--muted);font-size:13.5px;line-height:1.65}
+    .link{display:inline-block;margin-top:7px;color:var(--blue);font-size:13px;font-weight:900;text-decoration:none}
+    .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+    .actions3{grid-template-columns:1fr 1fr 1fr}
+    .swipe{text-align:center;min-height:310px;display:flex;flex-direction:column;justify-content:center}
+    .swipe h3{font-size:25px}
+    .bigBtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+    .status{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;color:var(--muted);font-size:13px}
+    .dot{width:10px;height:10px;border-radius:999px;background:#bbb}.dot.on{background:var(--good)}.dot.warn{background:var(--warn)}
+    .planItem{display:grid;grid-template-columns:74px 1fr;gap:12px;padding:11px 0;border-bottom:1px solid #eee8f2}
+    .planItem:last-child{border-bottom:0}.phase{font-weight:950;color:#b92d5b}.title{font-weight:950}.detail{margin-top:4px;color:var(--muted);font-size:13.5px;line-height:1.6}
+    .empty{padding:24px 8px;text-align:center;color:var(--muted);line-height:1.7}
+    .toast{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));z-index:50;display:none;transform:translateX(-50%);max-width:calc(100% - 32px);padding:11px 14px;border-radius:999px;background:rgba(0,0,0,.84);color:#fff;font-size:14px;text-align:center}
+    details{margin-top:12px}.small{font-size:12.5px;color:var(--muted);line-height:1.6}
+    @media(max-width:760px){
+      .tabs{gap:4px}.tab{font-size:10px;padding:9px 0}.grid{grid-template-columns:1fr}.actions3{grid-template-columns:1fr 1fr}.actions3 .danger{grid-column:1/-1}.planItem{grid-template-columns:60px 1fr}
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="hero">
+      <span class="badge">EASY SHARE</span>
+      <h1>DateFlow Easy</h1>
+      <p>難しい設定は隠して、画面は「ルームを作る → リンクを送る → 2人で編集」だけ。</p>
+      <div class="status"><span id="dot" class="dot warn"></span><span id="statusText">お試しモード</span></div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <nav class="tabs">
+    <button class="tab active" data-tab="room">ルーム</button>
+    <button class="tab" data-tab="stock">ストック</button>
+    <button class="tab" data-tab="day">当日</button>
+    <button class="tab" data-tab="swipe">選ぶ</button>
+    <button class="tab" data-tab="plan">プラン</button>
+  </nav>
+
+  <section id="room" class="active">
+    <h2>ルーム</h2>
+    <p class="lead">ここだけ触ればOK。同じルーム名の人同士で共有する想定。</p>
+    <div class="grid">
+      <div>
+        <label>ルーム名</label>
+        <input id="roomName" placeholder="例：ryota-date">
+      </div>
+      <div>
+        <label>自分はどっち？</label>
+        <select id="role">
+          <option value="me">自分</option>
+          <option value="partner">相手</option>
+        </select>
+      </div>
+    </div>
+    <button class="primary" id="enterRoom">ルームに入る</button>
+    <button class="secondary" id="copyInvite" style="width:100%;margin-top:10px">共有リンクをコピー</button>
+
+    <div class="summary" id="roomSummary"></div>
+
+    <details>
+      <summary class="small">開発者用設定</summary>
+      <p class="small">
+        本物の同期には、このHTML内の <strong>SUPABASE_URL</strong> と <strong>SUPABASE_ANON_KEY</strong> を1回だけ設定する。<br>
+        設定済みにすれば、ユーザーはURL/keyを入力せず、ルーム名と共有リンクだけで使える。
+      </p>
+    </details>
+  </section>
+
+  <section id="stock">
+    <h2>ストック</h2>
+    <p class="lead">暇な時に2人で候補を追加。チェーン店は「近場検索」で入れる。</p>
+    <div class="grid">
+      <div><label>店名・検索名</label><input id="sName" placeholder="例：コメダ珈琲 / 焼肉ライク"></div>
+      <div><label>種類</label><select id="sKind"><option>具体的な場所</option><option>チェーン・近場検索</option></select></div>
+      <div><label>エリア</label><input id="sArea" placeholder="例：津田沼"></div>
+      <div><label>カテゴリー</label><select id="sCat"></select></div>
+      <div><label>予算</label><input id="sBudget" type="number" placeholder="例：2000"></div>
+      <div><label>近さ目安</label><input id="sNear" type="number" placeholder="例：15 ※分"></div>
+      <div><label>屋内/屋外</label><select id="sWeather"><option>屋内</option><option>屋外</option><option>どちらでも</option></select></div>
+      <div><label>優先度</label><select id="sPriority"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></div>
+    </div>
+    <label>メモ</label><textarea id="sMemo" placeholder="例：近くにあれば行きたい"></textarea>
+    <button class="primary" id="addStock">ストックに追加</button>
+    <div class="summary" id="stockSummary"></div>
+    <div class="cards" id="stockList"></div>
+  </section>
+
+  <section id="day">
+    <h2>当日</h2>
+    <p class="lead">決める日に、今回候補だけを作る。ストックから追加も、その日だけ追加もできる。</p>
+    <div class="grid">
+      <div><label>当日名</label><input id="dName" placeholder="例：6/20 津田沼"></div>
+      <div><label>集合場所</label><input id="dMeet" placeholder="例：津田沼駅"></div>
+    </div>
+    <button class="primary" id="createDay">当日を作る</button>
+    <div class="summary" id="daySummary"></div>
+    <h2>当日リスト</h2>
+    <div class="cards" id="dayList"></div>
+    <h2>ストックから入れる</h2>
+    <div class="cards" id="stockPicker"></div>
+    <h2>この日だけ追加</h2>
+    <div class="grid">
+      <div><label>店名・検索名</label><input id="xName" placeholder="例：今日だけのカフェ"></div>
+      <div><label>種類</label><select id="xKind"><option>具体的な場所</option><option>チェーン・近場検索</option></select></div>
+      <div><label>エリア</label><input id="xArea" placeholder="例：津田沼"></div>
+      <div><label>カテゴリー</label><select id="xCat"></select></div>
+      <div><label>予算</label><input id="xBudget" type="number" placeholder="例：2000"></div>
+      <div><label>近さ目安</label><input id="xNear" type="number" placeholder="例：15 ※分"></div>
+      <div><label>屋内/屋外</label><select id="xWeather"><option>屋内</option><option>屋外</option><option>どちらでも</option></select></div>
+      <div><label>優先度</label><select id="xPriority"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></div>
+    </div>
+    <label>メモ</label><textarea id="xMemo" placeholder="例：この日だけ候補"></textarea>
+    <button class="primary" id="addDaySpot">当日に追加</button>
+    <h2>今回候補</h2>
+    <div class="cards" id="daySpots"></div>
+  </section>
+
+  <section id="swipe">
+    <h2>選ぶ</h2>
+    <p class="lead">Tinderみたいに候補を1つずつ選ぶ。2人とも完了したら参考プランが出る。</p>
+    <div class="summary" id="swipeSummary"></div>
+    <div id="swipeCard"></div>
+    <div class="actions">
+      <button class="ghost" id="prev">前へ</button>
+      <button class="ghost" id="next">次へ</button>
+    </div>
+    <button class="primary" id="finish">スワイプ完了</button>
+    <h2>選択状況</h2>
+    <div class="cards" id="choiceList"></div>
+  </section>
+
+  <section id="plan">
+    <h2>参考プラン</h2>
+    <p class="lead">時間ピッタリではなく、流れ・近さ・予算感だけ見る用。</p>
+    <div class="grid">
+      <div><label>予算</label><input id="pBudget" type="number" value="8000"></div>
+      <div><label>天気</label><select id="pWeather"><option>晴れ</option><option>くもり</option><option>雨</option></select></div>
+      <div><label>プラン数</label><select id="pCount"><option>2</option><option selected>3</option><option>4</option></select></div>
+      <div><label>方向性</label><select id="pStyle"><option>バランス</option><option>近場重視</option><option>安さ重視</option><option>夜っぽさ重視</option><option>特別感重視</option></select></div>
+    </div>
+    <button class="primary" id="makePlan">参考プランを作る</button>
+    <div class="plans" id="plans"></div>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+/*
+  本物の共有にする時はここだけ設定。
+  画面には出さないので、ユーザーはルーム名と共有リンクだけでOK。
+*/
+const SUPABASE_URL = "https://jstdolbbyasotcfigyag.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_zHn6NXKDUjRDaTUdMD52Tw_EGuQ_RaH";
+const TABLE_NAME = "dateflow_rooms";
+
+const cats=["カフェ","ランチ","ディナー","映画","水族館・動物園","ショッピング","公園・散歩","夜景","ドライブ","温泉・スパ","その他"];
+const $=id=>document.getElementById(id);
+let room="demo-room";
+let role="me";
+let state=defaultState();
+let sb=null, channel=null, connected=false, idx=0, saving=false;
+
+function defaultState(){
+  const dayId=crypto.randomUUID();
+  return {currentDayId:dayId,stock:[
+    makeSpot("コメダ珈琲","チェーン・近場検索","津田沼","カフェ",1200,15,"屋内",4,"近くにあれば締めに使いやすい"),
+    makeSpot("焼肉ライク","チェーン・近場検索","津田沼","ディナー",1800,10,"屋内",4,"安く夜ご飯"),
+    makeSpot("すみだ水族館","具体的な場所","押上","水族館・動物園",3000,55,"屋内",5,"デート感が強い")
+  ],days:[{id:dayId,name:"サンプル津田沼",meet:"津田沼駅",done:{me:false,partner:false},spots:[],plans:[]}]}
+}
+function makeSpot(name,kind,area,cat,budget,near,weather,priority,memo){
+  return {id:crypto.randomUUID(),name,kind,area,cat,budget:Number(budget||0),near:Number(near||0),weather,priority:Number(priority||3),memo,choices:{me:null,partner:null}}
+}
+function currentDay(){return state.days.find(d=>d.id===state.currentDayId)||null}
+function storageKey(){return "dateflow_easy_"+room}
+function saveLocal(){localStorage.setItem(storageKey(),JSON.stringify(state))}
+function loadLocal(){const s=localStorage.getItem(storageKey());state=s?JSON.parse(s):defaultState()}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]))}
+function yen(n){return Number(n||0).toLocaleString("ja-JP")+"円"}
+function toast(m){const e=$("toast");e.textContent=m;e.style.display="block";setTimeout(()=>e.style.display="none",1700)}
+function setStatus(text,on=false,warn=false){$("statusText").textContent=text;$("dot").className="dot "+(on?"on":warn?"warn":"")}
+function mapLink(s){const d=currentDay();const q=s.kind==="チェーン・近場検索"?`${s.name} ${d?.meet||s.area||""}`:`${s.name} ${s.area||""}`;return "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q)}
+function isMatch(s){return s.choices.me==="like"&&s.choices.partner==="like"}
+function persist(){saveLocal();render();remoteSave()}
+async function remoteSave(){
+  if(!connected||saving)return;
+  saving=true;
+  const {error}=await sb.from(TABLE_NAME).upsert({room_id:room,data:state,updated_at:new Date().toISOString()});
+  if(error) toast("保存エラー");
+  saving=false;
+}
+async function enterRoom(){
+  room=$("roomName").value.trim()||"demo-room";
+  role=$("role").value;
+  localStorage.setItem("dateflow_easy_room",room);
+  localStorage.setItem("dateflow_easy_role",role);
+  loadLocal();
+  if(location.hash!==`#room=${encodeURIComponent(room)}`) history.replaceState(null,"",`#room=${encodeURIComponent(room)}`);
+  await connectIfReady();
+  render();
+  toast("ルームに入った");
+}
+async function connectIfReady(){
+  if(!SUPABASE_URL||!SUPABASE_ANON_KEY||!window.supabase){
+    connected=false;setStatus("お試しモード：この端末だけ",false,true);return;
+  }
+  try{
+    sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+    const {data,error}=await sb.from(TABLE_NAME).select("data").eq("room_id",room).maybeSingle();
+    if(error) throw error;
+    if(data?.data){state=data.data;saveLocal()} else await sb.from(TABLE_NAME).upsert({room_id:room,data:state,updated_at:new Date().toISOString()});
+    if(channel) await sb.removeChannel(channel);
+    channel=sb.channel("room-"+room).on("postgres_changes",{event:"*",schema:"public",table:TABLE_NAME,filter:"room_id=eq."+room},payload=>{
+      if(payload.new?.data&&!saving){state=payload.new.data;saveLocal();render();toast("相手の変更を反映")}
+    }).subscribe(status=>{
+      connected=status==="SUBSCRIBED";
+      setStatus(connected?`同期中：${room}`:`接続中：${status}`,connected,!connected);
+    });
+  }catch(e){setStatus("接続エラー",false,true);toast("接続エラー")}
+}
+function copyInvite(){
+  const url=location.href.split("#")[0]+"#room="+encodeURIComponent(room);
+  navigator.clipboard.writeText(url).then(()=>toast("共有リンクをコピー")).catch(()=>prompt("コピーしてね",url))
+}
+function switchTab(id){document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t.dataset.tab===id));document.querySelectorAll("section").forEach(s=>s.classList.toggle("active",s.id===id));window.scrollTo({top:0,behavior:"smooth"})}
+function form(prefix){const name=$(prefix+"Name").value.trim();if(!name)return null;return makeSpot(name,$(prefix+"Kind").value,$(prefix+"Area").value,$(prefix+"Cat").value,$(prefix+"Budget").value,$(prefix+"Near").value,$(prefix+"Weather").value,$(prefix+"Priority").value,$(prefix+"Memo").value)}
+function clear(prefix){[prefix+"Name",prefix+"Area",prefix+"Budget",prefix+"Near",prefix+"Memo"].forEach(id=>$(id).value="");$(prefix+"Priority").value="3"}
+function addStock(){const s=form("s");if(!s)return toast("名前を入れてね");state.stock.unshift(s);clear("s");persist()}
+function deleteStock(id){state.stock=state.stock.filter(s=>s.id!==id);persist()}
+function createDay(){const name=$("dName").value.trim();if(!name)return toast("当日名を入れてね");const d={id:crypto.randomUUID(),name,meet:$("dMeet").value.trim(),done:{me:false,partner:false},spots:[],plans:[]};state.days.unshift(d);state.currentDayId=d.id;$("dName").value="";$("dMeet").value="";persist()}
+function selectDay(id){state.currentDayId=id;idx=0;persist()}
+function deleteDay(id){state.days=state.days.filter(d=>d.id!==id);state.currentDayId=state.days[0]?.id||null;persist()}
+function addToDay(id){const d=currentDay();const s=state.stock.find(x=>x.id===id);if(!d||!s)return;if(d.spots.some(x=>x.stockId===id))return toast("追加済み");const c=JSON.parse(JSON.stringify(s));c.id=crypto.randomUUID();c.stockId=id;c.choices={me:null,partner:null};d.spots.unshift(c);d.done={me:false,partner:false};persist()}
+function addDaySpot(){const d=currentDay();const s=form("x");if(!d||!s)return toast("名前を入れてね");d.spots.unshift(s);d.done={me:false,partner:false};clear("x");persist()}
+function deleteDaySpot(id){const d=currentDay();d.spots=d.spots.filter(s=>s.id!==id);d.done={me:false,partner:false};persist()}
+function choose(id,val,user=role){const d=currentDay();const s=d?.spots.find(x=>x.id===id);if(!s)return;s.choices[user]=s.choices[user]===val?null:val;d.done[user]=false;persist()}
+function swipeList(){const d=currentDay();return d?d.spots.filter(s=>!s.choices[role]):[]}
+function swipe(val){const list=swipeList();if(!list.length)return;choose(list[idx]?.id,val,role);idx++;renderSwipe()}
+function finish(){const d=currentDay();if(!d)return;d.done[role]=true;if(d.done.me&&d.done.partner)generatePlans(true);persist();toast("完了")}
+function generatePlans(auto=false){const d=currentDay();if(!d||!d.spots.length){if(!auto)toast("候補がない");return}const c={budget:Number($("pBudget").value||0),weather:$("pWeather").value,count:Number($("pCount").value),style:$("pStyle").value,createdAt:new Date().toISOString()};let base=d.spots.filter(isMatch);if(!base.length)base=d.spots.filter(s=>s.choices.me==="like"||s.choices.partner==="like");if(!base.length)base=d.spots;const styles=styleSet(c.style);const plans=styles.map(st=>buildPlan(base,c,st)).filter(Boolean).sort((a,b)=>b.score-a.score).slice(0,c.count);d.plans.unshift({id:crypto.randomUUID(),conditions:c,plans});if(!auto)toast("作成")}
+function styleSet(s){if(s==="近場重視")return["近場","バランス","夜"];if(s==="安さ重視")return["安さ","近場","バランス"];if(s==="夜っぽさ重視")return["夜","近場","バランス"];if(s==="特別感重視")return["特別","夜","バランス"];return["バランス","近場","安さ","夜"]}
+function score(s,c,style){let v=0;if(isMatch(s))v+=55;else if(s.choices.me==="like"||s.choices.partner==="like")v+=25;v+=s.priority*10;v-=s.near*.55;if(c.weather==="雨"&&s.weather==="屋内")v+=18;if(c.weather==="雨"&&s.weather==="屋外")v-=22;if(style==="近場")v-=s.near*1.2;if(style==="安さ")v-=s.budget*.006;if(style==="夜"&&["夜景","ディナー","カフェ"].includes(s.cat))v+=28;if(style==="特別"&&["水族館・動物園","夜景","温泉・スパ"].includes(s.cat))v+=28;return v}
+function buildPlan(base,c,style){const pool=[...base].sort((a,b)=>score(b,c,style)-score(a,c,style));const sel=[];let cost=0,near=0;for(const s of pool){if(!c.budget||cost+s.budget<=c.budget||sel.length<2){sel.push(s);cost+=s.budget;near+=s.near}if(sel.length>=4)break}return {id:crypto.randomUUID(),title:({近場:"近場案",安さ:"コスパ案",夜:"夜っぽい案",特別:"特別感案",バランス:"バランス案"}[style]||"参考案"),cost,near,score:Math.round(sel.reduce((a,s)=>a+score(s,c,style),0)-near*.2),items:sequence(sel)}}
+function sequence(sel){const food=sel.filter(s=>["ランチ","ディナー","カフェ"].includes(s.cat));const main=sel.filter(s=>!["ランチ","ディナー","カフェ"].includes(s.cat));const arr=[];if(food[0])arr.push(["ご飯",food[0]]);main.forEach((s,i)=>arr.push([i?"寄り道":"メイン",s]));if(food[1])arr.push(["締め",food[1]]);return arr.length?arr:sel.map((s,i)=>[i?"寄り道":"メイン",s])}
+function spotHtml(s,actions){return `<article class="card ${isMatch(s)?"match":""}"><h3>${esc(s.name)} ${s.kind==="チェーン・近場検索"?"🔎":""} ${isMatch(s)?"💘":""}</h3><div class="pills"><span class="pill main">${esc(s.cat)}</span><span class="pill">${esc(s.kind)}</span><span class="pill">${yen(s.budget)}</span><span class="pill blue">近さ${s.near}分</span><span class="pill warn">優先${s.priority}</span></div><div class="meta">${esc(s.area||"エリア未設定")}<br>${esc(s.memo||"")}</div><a class="link" href="${esc(mapLink(s))}" target="_blank">${s.kind==="チェーン・近場検索"?"近くの店舗を探す":"Googleマップで開く"}</a>${actions}</article>`}
+function render(){renderRoom();renderStock();renderDay();renderSwipe();renderPlan()}
+function renderRoom(){const d=currentDay();$("roomSummary").innerHTML=`今のルーム：<strong>${esc(room)}</strong><br>あなた：<strong>${role==="me"?"自分":"相手"}</strong><br>ストック ${state.stock.length}件 / 当日 ${state.days.length}個 / 開いている当日：${esc(d?.name||"なし")}`}
+function renderStock(){$("stockSummary").innerHTML=`ストック：<strong>${state.stock.length}</strong>件`;$("stockList").innerHTML=state.stock.length?state.stock.map(s=>spotHtml(s,`<div class="actions"><button class="secondary" onclick="addToDay('${s.id}')">当日に入れる</button><button class="danger" onclick="deleteStock('${s.id}')">削除</button></div>`)).join(""):`<div class="empty">まだない</div>`}
+function renderDay(){const d=currentDay();$("daySummary").innerHTML=d?`開いている当日：<strong>${esc(d.name)}</strong><br>候補 ${d.spots.length}件 / マッチ ${d.spots.filter(isMatch).length}件 / 完了 自分${d.done.me?"OK":"未"}・相手${d.done.partner?"OK":"未"}`:"当日なし";$("dayList").innerHTML=state.days.length?state.days.map(x=>`<article class="card ${x.id===state.currentDayId?"selected":""}"><h3>${esc(x.name)}</h3><div class="pills"><span class="pill">${x.spots.length}候補</span><span class="pill warn">${x.plans.length}プラン</span></div><div class="meta">集合：${esc(x.meet||"未設定")}</div><div class="actions"><button class="secondary" onclick="selectDay('${x.id}')">開く</button><button class="danger" onclick="deleteDay('${x.id}')">削除</button></div></article>`).join(""):`<div class="empty">当日なし</div>`;$("stockPicker").innerHTML=state.stock.length?state.stock.map(s=>spotHtml(s,`<div class="actions"><button class="secondary" onclick="addToDay('${s.id}')">今回候補へ</button><button class="ghost" onclick="switchTab('stock')">ストック</button></div>`)).join(""):`<div class="empty">ストックなし</div>`;$("daySpots").innerHTML=d&&d.spots.length?d.spots.map(s=>spotHtml(s,`<div class="actions3 actions"><button class="${s.choices.me==="like"?"ok":"ghost"}" onclick="choose('${s.id}','like','me')">自分❤️</button><button class="${s.choices.partner==="like"?"ok":"ghost"}" onclick="choose('${s.id}','like','partner')">相手❤️</button><button class="danger" onclick="deleteDaySpot('${s.id}')">削除</button></div>`)).join(""):`<div class="empty">今回候補なし</div>`}
+function renderSwipe(){const d=currentDay();if(!d){$("swipeSummary").innerHTML="当日なし";$("swipeCard").innerHTML="";return}$("swipeSummary").innerHTML=`${role==="me"?"自分":"相手"}として選択中<br>完了：自分${d.done.me?"OK":"未"} / 相手${d.done.partner?"OK":"未"} / マッチ <strong>${d.spots.filter(isMatch).length}</strong>件`;const list=swipeList();if(!list.length){$("swipeCard").innerHTML=`<div class="empty">未選択はない。完了を押してOK。</div>`}else{if(idx>=list.length)idx=0;if(idx<0)idx=list.length-1;const s=list[idx];$("swipeCard").innerHTML=`<article class="card swipe"><h3>${esc(s.name)}</h3><div class="pills"><span class="pill main">${esc(s.cat)}</span><span class="pill">${yen(s.budget)}</span><span class="pill blue">近さ${s.near}分</span></div><div class="meta">${esc(s.memo||"")}</div><a class="link" href="${esc(mapLink(s))}" target="_blank">${s.kind==="チェーン・近場検索"?"近くの店舗を探す":"Googleマップで開く"}</a><div class="bigBtns"><button class="danger" onclick="swipe('nope')">なし</button><button class="ok" onclick="swipe('like')">行きたい</button></div><div class="meta">${idx+1}/${list.length}</div></article>`}$("choiceList").innerHTML=d.spots.length?d.spots.map(s=>`<article class="card ${isMatch(s)?"match":""}"><h3>${esc(s.name)} ${isMatch(s)?"💘":""}</h3><div class="pills"><span class="pill">自分：${s.choices.me==="like"?"❤️":s.choices.me==="nope"?"なし":"未"}</span><span class="pill">相手：${s.choices.partner==="like"?"❤️":s.choices.partner==="nope"?"なし":"未"}</span></div></article>`).join(""):`<div class="empty">候補なし</div>`}
+function renderPlan(){const d=currentDay();if(!d){$("plans").innerHTML="";return}$("plans").innerHTML=d.plans.length?d.plans.map(saved=>`<article class="plan">${saved.plans.map((p,i)=>`<div class="plan ${i===0?"match":""}"><h3>${i===0?"🥇":"案"+(i+1)} ${esc(p.title)}</h3><div class="pills"><span class="pill">${yen(p.cost)}</span><span class="pill blue">近さ合計${p.near}分</span><span class="pill warn">スコア${p.score}</span></div>${p.items.map(([phase,s])=>`<div class="planItem"><div class="phase">${esc(phase)}</div><div><div class="title">${esc(s.name)}</div><div class="detail">${esc(s.cat)} / 近さ${s.near}分 / ${yen(s.budget)}<br>${esc(s.memo||"")}</div><a class="link" href="${esc(mapLink(s))}" target="_blank">${s.kind==="チェーン・近場検索"?"近くの店舗を探す":"Googleマップで開く"}</a></div></div>`).join("")}</div>`).join("")}</article>`).join(""):`<div class="empty">まだプランなし</div>`}
+["sCat","xCat"].forEach(id=>cats.forEach(c=>$(id).insertAdjacentHTML("beforeend",`<option>${c}</option>`)));
+document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>switchTab(t.dataset.tab)));
+$("enterRoom").addEventListener("click",enterRoom);$("copyInvite").addEventListener("click",copyInvite);
+$("addStock").addEventListener("click",addStock);$("createDay").addEventListener("click",createDay);$("addDaySpot").addEventListener("click",addDaySpot);
+$("prev").addEventListener("click",()=>{idx--;renderSwipe()});$("next").addEventListener("click",()=>{idx++;renderSwipe()});$("finish").addEventListener("click",finish);
+$("makePlan").addEventListener("click",()=>{generatePlans(false);persist()});
+window.switchTab=switchTab;window.addToDay=addToDay;window.deleteStock=deleteStock;window.selectDay=selectDay;window.deleteDay=deleteDay;window.deleteDaySpot=deleteDaySpot;window.choose=choose;window.swipe=swipe;
+const hashRoom=new URLSearchParams(location.hash.slice(1)).get("room");room=hashRoom||localStorage.getItem("dateflow_easy_room")||"demo-room";role=localStorage.getItem("dateflow_easy_role")||"me";$("roomName").value=room;$("role").value=role;loadLocal();connectIfReady();render();
+</script>
+</body>
+</html>
